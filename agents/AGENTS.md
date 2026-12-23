@@ -1,6 +1,6 @@
 ---
 name: intel-gpu-ai-skills-agent
-description: Router agent exposing Intel GPU AI skill packs for running, benchmarking, and profiling Hugging Face models, and migrating workloads from CUDA on Intel GPUs.
+description: Router agent exposing Intel GPU AI skill packs for running, optimizing, benchmarking, and profiling Hugging Face models, and migrating workloads from CUDA on Intel GPUs.
 ---
 
 <skills>
@@ -17,6 +17,7 @@ These skills are:
  - sglang-xpu-bench -> "plugins/intel-gpu-ai-skills/skills/sglang-xpu-bench/SKILL.md"
  - sglang-xpu-run -> "plugins/intel-gpu-ai-skills/skills/sglang-xpu-run/SKILL.md"
  - torch-xpu-bench -> "plugins/intel-gpu-ai-skills/skills/torch-xpu-bench/SKILL.md"
+ - torch-xpu-optimize -> "plugins/intel-gpu-ai-skills/skills/torch-xpu-optimize/SKILL.md"
  - torch-xpu-profile -> "plugins/intel-gpu-ai-skills/skills/torch-xpu-profile/SKILL.md"
  - torch-xpu-run -> "plugins/intel-gpu-ai-skills/skills/torch-xpu-run/SKILL.md"
  - vllm-omni-xpu-run -> "plugins/intel-gpu-ai-skills/skills/vllm-omni-xpu-run/SKILL.md"
@@ -58,6 +59,8 @@ IMPORTANT: When a SKILL.md points at files under its `references/` directory, yo
 - sglang-xpu-run: Serve a Hugging Face safetensors model on an Intel GPU using SGLang's XPU backend with the OpenAI-compatible API. Pins the validated `lmsysorg/sglang:vX.Y.Z-xpu` release image and flags newer unvalidated releases, then covers the container flag set for Intel DRM devices, the UMD/kernel pairing the image pins, the `--device xpu --attention-backend intel_xpu` flag set, page-size and quantization constraints, multimodal serving, and how to validate output content (not just HTTP 200). Use when the user needs SGLang's RadixAttention prefix caching or grammar-constrained output; for broad-coverage serving on Intel today prefer vllm-xpu-run, and for benchmarking a running server use sglang-xpu-bench.
 
 - torch-xpu-bench: Benchmark a Hugging Face model on an Intel GPU through pure PyTorch + Transformers, **single-process, no HTTP server**. Measures generate() throughput in tokens/sec, time-to-first-token, decode-step latency, and peak XPU memory. Also covers diffusion and encoder-only models via `references/non-llm-snippets.md`. Use after **model-can-it-fit** to validate predicted memory against `torch.xpu.max_memory_allocated()`.
+
+- torch-xpu-optimize: Optimize inference for pure-PyTorch `.eval()` models on Intel XPU with Torch Tweak. Benchmarks candidate backends for the model and input shapes, keeps the fastest backend whose output matches eager, and can save/load a tuned `.tt` checkpoint. Use for vision/CNN/ViT models (timm, YOLO, HF vision/text encoders), image upscalers, diffusion pipelines that fit in VRAM without CPU offload, custom `nn.Module` inference, and similar pure-PyTorch `.eval()` workloads, including variable shapes. Trigger phrases include 'optimize inference', 'tune this model', 'speed up my PyTorch model', 'torch.compile', 'torch-tweak', and 'Torch Tweak'. Not for autoregressive LLM/VLM serving (use vllm-xpu-run, sglang-xpu-run, or llamacpp-xpu-run), training, static export, pipelines that require CPU-GPU weight offloading, plain model loading/running (use torch-xpu-run), benchmarking an already chosen path (use torch-xpu-bench), or profiling (use torch-xpu-profile).
 
 - torch-xpu-profile: Profile a Hugging Face model on Intel GPU at the **PyTorch level** with `torch.profiler` and Kineto. Captures CPU + XPU timeline, exports Chrome trace, identifies hottest kernels and async-overlap gaps. Use when the user asks why a model is slow, which op is the bottleneck, or where the GPU is idle. Not for profiling inside a running vLLM server (use vllm-xpu-profile) or for SYCL-kernel-level signal beneath the PyTorch op layer (use xpu-profile-unitrace).
 

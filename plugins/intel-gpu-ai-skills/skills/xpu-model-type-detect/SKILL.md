@@ -77,6 +77,25 @@ model card's first usage snippet.
 | `diffusion` | `DiffusionPipeline` (diffusers) | `prompt` | `model_index.json` at repo root |
 | `time_series` | `AutoModel` | `past_values`, `past_time_features` | Chronos, PatchTST, `*ForTimeSeriesForecasting` |
 
+## Loader and optimization routing
+
+After loading with **torch-xpu-run**:
+
+- **Route to torch-xpu-optimize** for pure-PyTorch `.eval()` inference on
+  `text_encoder`, `vision_classification`, `vision_language` (CLIP
+  family), `audio_encoder`, `masked_lm`, `time_series`, `diffusion`
+  pipelines that fit in VRAM without CPU offload, and similar non-LLM
+  model types. Torch Tweak benchmarks the available backends, keeps the
+  fastest correct one, and can save a `.tt` checkpoint. For diffusion,
+  use **torch-xpu-bench** for sizing first; do not recommend Torch Tweak
+  if the pipeline needs CPU-GPU weight offloading.
+- **Keep on serving / generate paths** for `text_generation`,
+  `multimodal_vl`, and serving-oriented `seq2seq` / VLM chat workloads:
+  **vllm-xpu-run**, **sglang-xpu-run**, or **llamacpp-xpu-run** (GGUF).
+  Torch Tweak is not an autoregressive LLM/VLM serving stack.
+- Do not use Torch Tweak for training, static export to CPU/NPU/edge
+  runtimes, or multi-GPU inference.
+
 ## Gotchas
 
 - **Sentence-Transformers** repos often have `architectures[0] =
@@ -95,7 +114,10 @@ model card's first usage snippet.
   all — don't try to tokenise text for them.
 - **Diffusion repos** have no top-level `config.json`; the detector
   looks for `model_index.json`. Route these to `torch-xpu-bench` for
-  sizing (VRAM depends on resolution × steps × scheduler).
+  sizing (VRAM depends on resolution × steps × scheduler). If the
+  pipeline fits in VRAM without CPU offload, `torch-xpu-optimize` can
+  tune its pure-PyTorch inference; for diffusion serving use
+  `sglang-diffusion-xpu-run`.
 
 ## When auto-detect is wrong
 
@@ -163,6 +185,7 @@ Codes `2` and `3` are expected outcomes, not crashes. Agents should read the `de
 
 - Loading the model (see `torch-xpu-run` / `vllm-xpu-run`).
 - VRAM sizing (see `model-can-it-fit`).
+- Inference tuning for non-LLM pure-PyTorch models (see `torch-xpu-optimize`).
 
 ## References
 

@@ -4,7 +4,7 @@
     "name": "Rahul Unnikrishnan Nair"
   },
   "metadata": {
-    "description": "Agent Skills for running, benchmarking, profiling, and fixing Hugging Face safetensors models on Intel GPUs (Arc, Arc Pro, Battlemage). Complements vllm-project/vllm-skills (NVIDIA) and huggingface/skills (Hub workflows).",
+    "description": "Agent Skills for running, optimizing, benchmarking, profiling, and fixing Hugging Face safetensors models on Intel GPUs (Arc, Arc Pro, Battlemage). Complements vllm-project/vllm-skills (NVIDIA) and huggingface/skills (Hub workflows).",
     "version": "0.1.0"
   },
   "plugins": [
@@ -215,6 +215,14 @@
         "./"
       ],
       "description": "Deploy a Prometheus + Grafana + XPU Manager monitoring stack on an Intel GPU host using the intel/full-system-monitoring repo (plain Docker Compose). Brings up containers for real-time GPU, CPU, and vLLM metrics collection and visualization. Use when the user wants to monitor XPU utilization, temperature, power, memory, or vLLM inference performance."
+    },
+    {
+      "name": "torch-xpu-optimize",
+      "source": "./plugins/intel-gpu-ai-skills/skills/torch-xpu-optimize",
+      "skills": [
+        "./"
+      ],
+      "description": "Optimize inference for pure-PyTorch `.eval()` models on Intel XPU with Torch Tweak. Benchmarks candidate backends for the model and input shapes, keeps the fastest backend whose output matches eager, and can save/load a tuned `.tt` checkpoint. Use for vision/CNN/ViT models (timm, YOLO, HF vision/text encoders), image upscalers, diffusion pipelines that fit in VRAM without CPU offload, custom `nn.Module` inference, and similar pure-PyTorch `.eval()` workloads, including variable shapes. Trigger phrases include 'optimize inference', 'tune this model', 'speed up my PyTorch model', 'torch.compile', 'torch-tweak', and 'Torch Tweak'. Not for autoregressive LLM/VLM serving (use vllm-xpu-run, sglang-xpu-run, or llamacpp-xpu-run), training, static export, pipelines that require CPU-GPU weight offloading, plain model loading/running (use torch-xpu-run), benchmarking an already chosen path (use torch-xpu-bench), or profiling (use torch-xpu-profile)."
     }
   ]
 }
