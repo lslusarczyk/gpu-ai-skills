@@ -23,6 +23,9 @@ run:
   - sglang-diffusion-xpu-run
   - llamacpp-xpu-run
 
+optimize:
+  - torch-xpu-optimize
+
 plan:
   - model-can-it-fit
   - model-config-recommend

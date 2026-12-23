@@ -5,7 +5,7 @@ This file documents how a coding agent should consume this repository.
 ## What this repo is
 
 A pack of [Agent Skills](https://agentskills.io/specification) for
-running, benchmarking, profiling, and fixing models on Intel GPUs.
+running, optimizing, benchmarking, profiling, and fixing models on Intel GPUs.
 Each skill is a self-contained directory under `skills/`.
 
 ## How to discover skills

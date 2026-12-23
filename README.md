@@ -18,11 +18,11 @@
 
 </div>
 
-A collection of [Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) for setting up, running, benchmarking, and profiling arbitrary Hugging Face safetensors and GGUF models on Intel GPUs (Arc, Arc Pro, Battlemage). Covers the PyTorch + Transformers, vLLM-XPU, SGLang-XPU, and llama.cpp-SYCL stacks, plus CUDA to XPU migration.
+A collection of [Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) for setting up, running, optimizing, benchmarking, and profiling arbitrary Hugging Face safetensors and GGUF models on Intel GPUs (Arc, Arc Pro, Battlemage). Covers the PyTorch + Transformers, vLLM-XPU, SGLang-XPU, and llama.cpp-SYCL stacks, plus CUDA to XPU migration.
 
 Format follows the [Agent Skills specification](https://agentskills.io/specification).
 
-**How it works.** [Install the skills](#installing), then ask your AI assistant in plain English. The five steps below match the tables in [Skills](#skills).
+**How it works.** [Install the skills](#installing), then ask your AI assistant in plain English. The workflow sections below match the tables in [Skills](#skills).
 
 <p align="center">
   <img src="assets/readme/how-it-works.svg" width="560" alt="How to use these skills: bring an Intel GPU-enabled system, Linux and a compatible AI assistant, then ask in five steps: get ready, check the fit, run, measure, find slowdowns.">
@@ -53,12 +53,18 @@ Format follows the [Agent Skills specification](https://agentskills.io/specifica
 | Skill | Useful for | Example prompt |
 |-------|------------|----------------|
 | `xpu-model-type-detect` | Detect a Hugging Face model's actual type (text-gen, VLM, diffusion, encoder, etc.) before loading, so the agent picks the right `AutoModel` class and input kwargs. | "What kind of model is this, and how should I load it?" |
-| `torch-xpu-run` | Run any HF safetensors model via upstream PyTorch + Transformers + `torch.xpu`. CUDA → XPU code translation. | "Run gemma-3 in pure PyTorch on my Intel GPU." |
+| `torch-xpu-run` | Run any HF safetensors model via upstream PyTorch + Transformers + `torch.xpu`. CUDA → XPU code translation. Hand off non-LLM inference tuning to `torch-xpu-optimize`. | "Run gemma-3 in pure PyTorch on my Intel GPU." |
 | `vllm-xpu-run` | Serve a model with vLLM-XPU's OpenAI-compatible HTTP API. Image picker, flag rationales, multi-GPU patterns. | "Start a vLLM server with Qwen2.5-7B on my Intel GPU." |
 | `vllm-omni-xpu-run` | Serve omni-modality and generative models (Qwen-Omni chat, text-to-image, video, TTS) with vLLM-Omni (`vllm serve --omni`). Image build, per-stage device placement, output-validated smoke tests. | "Serve Qwen2.5-Omni-7B with vLLM-Omni on my Arc Pro B60." |
 | `sglang-xpu-run` | Serve a model with SGLang's XPU backend (`--device xpu --attention-backend intel_xpu`). RadixAttention prefix caching. | "Serve Qwen3 with sglang on my Battlemage GPU." |
 | `sglang-diffusion-xpu-run` | Serve a text-to-image or text-to-video diffusers model (Z-Image, FLUX.1, SDXL, Wan2.2) with SGLang Diffusion (`sglang serve`). Card layouts, automatic offload, image and async video endpoints, pixel- and MP4-validated smoke tests. | "Serve Z-Image-Turbo with SGLang on my Arc Pro GPU and generate a test image." |
 | `llamacpp-xpu-run` | Run a GGUF model via llama.cpp's SYCL backend with an OpenAI-compatible `llama-server`; no Python/PyTorch required. | "Serve this GGUF model locally on my Arc GPU with llama.cpp." |
+
+### Optimize — tune pure-PyTorch inference on XPU
+
+| Skill | Useful for | Example prompt |
+|-------|------------|----------------|
+| `torch-xpu-optimize` | Torch Tweak: benchmark XPU graph, Torch Inductor, OpenVINO, eager, and explicit TorchAO for a pure-PyTorch `.eval()` vision, encoder, upscaler, custom, or VRAM-fitting diffusion module; keep the fastest backend whose output matches eager; save/load `.tt`; handle variable shapes with `OnlineTunedModule`. Not for LLM/VLM serving, training, static export, multi-GPU, or pipelines that need CPU-GPU weight offloading. | "Optimize this YOLO / ViT / upscaler / SD pipeline on my Intel GPU and keep the fastest backend." |
 
 ### Benchmark — measure how fast
 
@@ -239,6 +245,7 @@ For deeper testing — install round-trip, per-skill acceptance, end-to-end smok
 - [huggingface/skills](https://github.com/huggingface/skills) — Hub workflows
 - [PyTorch XPU getting started](https://docs.pytorch.org/docs/stable/notes/get_start_xpu.html)
 - [vLLM XPU installation](https://docs.vllm.ai/en/latest/getting_started/installation/gpu/?device=xpu)
+- [Torch Tweak installation guide](https://github.com/intel/torch-tweak/blob/main/docs/learn/install.md) — install and verify Torch Tweak on PyTorch XPU
 
 ## License
 

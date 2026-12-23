@@ -4,7 +4,7 @@
     "name": "Rahul Unnikrishnan Nair"
   },
   "metadata": {
-    "description": "Agent Skills for running, benchmarking, profiling, and fixing Hugging Face safetensors models on Intel GPUs (Arc, Arc Pro, Battlemage). Complements vllm-project/vllm-skills (NVIDIA) and huggingface/skills (Hub workflows).",
+    "description": "Agent Skills for running, optimizing, benchmarking, profiling, and fixing Hugging Face safetensors models on Intel GPUs (Arc, Arc Pro, Battlemage). Complements vllm-project/vllm-skills (NVIDIA) and huggingface/skills (Hub workflows).",
     "version": "0.1.0"
   },
   "plugins": [
@@ -206,7 +206,7 @@
       "skills": [
         "./"
       ],
-      "description": "Detect whether a Hugging Face model is text generation, text encoder, seq2seq, masked LM, vision classification, vision-language (CLIP), audio encoder, audio seq2seq, multimodal VL, diffusion, time-series, or a reward model before loading it on Intel XPU. Pairs with torch-xpu-run and vllm-xpu-run so the agent picks the right AutoModel class and input kwargs and avoids wrong-input failures after a 20-second load."
+      "description": "Detect whether a Hugging Face model is text generation, text encoder, seq2seq, masked LM, vision classification, vision-language (CLIP), audio encoder, audio seq2seq, multimodal VL, diffusion, time-series, or a reward model before loading it on Intel XPU. Pairs with torch-xpu-run and vllm-xpu-run so the agent picks the right AutoModel class and input kwargs and avoids wrong-input failures after a 20-second load. For encoder / vision / VRAM-fitting diffusion models, route after loading to torch-xpu-run plus torch-xpu-optimize for pure-PyTorch inference tuning; keep text-generation and multimodal VL models on vllm-xpu-run, sglang-xpu-run, or llamacpp-xpu-run."
     },
     {
       "name": "enable-full-system-monitoring",
@@ -215,6 +215,14 @@
         "./"
       ],
       "description": "Deploy a Prometheus + Grafana + XPU Manager monitoring stack on an Intel GPU host using the intel/full-system-monitoring repo (plain Docker Compose). Brings up containers for real-time GPU, CPU, and vLLM metrics collection and visualization. Use when the user wants to monitor XPU utilization, temperature, power, memory, or vLLM inference performance."
+    },
+    {
+      "name": "torch-xpu-optimize",
+      "source": "./plugins/intel-gpu-ai-skills/skills/torch-xpu-optimize",
+      "skills": [
+        "./"
+      ],
+      "description": "Optimize pure-PyTorch .eval() inference on Intel XPU: benchmark the available backends for your exact model and input shapes (XPU graph, Torch Inductor, OpenVINO, Torch Eager, and explicit TorchAO), keep the fastest backend whose outputs match the original module, and save/load a .tt checkpoint. Covers tt.tweak as the main entry point, explicit inspect/wrap/tune with depth, OnlineTunedModule with max_active_shapes for framework-owned modules and variable shapes (tiled upscaling, variable batch/image sizes), first-run tuning cache, warm-up/cold-start vs steady-state benchmarking, and accuracy parity. Use for vision/CNN/ViT models (timm, YOLO/Ultralytics, HF vision/text encoders such as dinov2, segformer, bert), image upscalers (RealESRGAN/spandrel), diffusion pipelines that fit in VRAM without CPU offload, and custom nn.Module inference. Trigger phrases include 'optimize inference', 'tune this model', 'speed up my PyTorch model', 'torch.compile', 'torch-tweak', and 'Torch Tweak'. Not for autoregressive LLM/VLM serving (use vllm-xpu-run, sglang-xpu-run, or llamacpp-xpu-run), training/backpropagation/DDP/QAT, static export to CPU/NPU/edge runtimes (use OpenVINO or Optimum Intel), models or pipelines that require CPU-GPU weight offloading, plain model loading/running (use torch-xpu-run), benchmarking an already chosen path (use torch-xpu-bench), or profiling (use torch-xpu-profile)."
     }
   ]
 }

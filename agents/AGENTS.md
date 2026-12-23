@@ -1,6 +1,6 @@
 ---
 name: intel-gpu-ai-skills-agent
-description: Router agent exposing Intel GPU AI skill packs for running, benchmarking, and profiling Hugging Face models, and migrating workloads from CUDA on Intel GPUs.
+description: Router agent exposing Intel GPU AI skill packs for running, optimizing, benchmarking, and profiling Hugging Face models, and migrating workloads from CUDA on Intel GPUs.
 ---
 
 <skills>
@@ -17,6 +17,7 @@ These skills are:
  - sglang-xpu-bench -> "plugins/intel-gpu-ai-skills/skills/sglang-xpu-bench/SKILL.md"
  - sglang-xpu-run -> "plugins/intel-gpu-ai-skills/skills/sglang-xpu-run/SKILL.md"
  - torch-xpu-bench -> "plugins/intel-gpu-ai-skills/skills/torch-xpu-bench/SKILL.md"
+ - torch-xpu-optimize -> "plugins/intel-gpu-ai-skills/skills/torch-xpu-optimize/SKILL.md"
  - torch-xpu-profile -> "plugins/intel-gpu-ai-skills/skills/torch-xpu-profile/SKILL.md"
  - torch-xpu-run -> "plugins/intel-gpu-ai-skills/skills/torch-xpu-run/SKILL.md"
  - vllm-omni-xpu-run -> "plugins/intel-gpu-ai-skills/skills/vllm-omni-xpu-run/SKILL.md"
@@ -59,6 +60,8 @@ IMPORTANT: When a SKILL.md points at files under its `references/` directory, yo
 
 - torch-xpu-bench: Benchmark a Hugging Face model on an Intel GPU through pure PyTorch + Transformers, **single-process, no HTTP server**. Measures generate() throughput in tokens/sec, time-to-first-token, decode-step latency, and peak XPU memory. Also covers diffusion and encoder-only models via `references/non-llm-snippets.md`. Use after **model-can-it-fit** to validate predicted memory against `torch.xpu.max_memory_allocated()`.
 
+- torch-xpu-optimize: Optimize pure-PyTorch .eval() inference on Intel XPU: benchmark the available backends for your exact model and input shapes (XPU graph, Torch Inductor, OpenVINO, Torch Eager, and explicit TorchAO), keep the fastest backend whose outputs match the original module, and save/load a .tt checkpoint. Covers tt.tweak as the main entry point, explicit inspect/wrap/tune with depth, OnlineTunedModule with max_active_shapes for framework-owned modules and variable shapes (tiled upscaling, variable batch/image sizes), first-run tuning cache, warm-up/cold-start vs steady-state benchmarking, and accuracy parity. Use for vision/CNN/ViT models (timm, YOLO/Ultralytics, HF vision/text encoders such as dinov2, segformer, bert), image upscalers (RealESRGAN/spandrel), diffusion pipelines that fit in VRAM without CPU offload, and custom nn.Module inference. Trigger phrases include 'optimize inference', 'tune this model', 'speed up my PyTorch model', 'torch.compile', 'torch-tweak', and 'Torch Tweak'. Not for autoregressive LLM/VLM serving (use vllm-xpu-run, sglang-xpu-run, or llamacpp-xpu-run), training/backpropagation/DDP/QAT, static export to CPU/NPU/edge runtimes (use OpenVINO or Optimum Intel), models or pipelines that require CPU-GPU weight offloading, plain model loading/running (use torch-xpu-run), benchmarking an already chosen path (use torch-xpu-bench), or profiling (use torch-xpu-profile).
+
 - torch-xpu-profile: Profile a Hugging Face model on Intel GPU at the **PyTorch level** with `torch.profiler` and Kineto. Captures CPU + XPU timeline, exports Chrome trace, identifies hottest kernels and async-overlap gaps. Use when the user asks why a model is slow, which op is the bottleneck, or where the GPU is idle. Not for profiling inside a running vLLM server (use vllm-xpu-profile) or for SYCL-kernel-level signal beneath the PyTorch op layer (use xpu-profile-unitrace).
 
 - torch-xpu-run: Run an arbitrary Hugging Face safetensors model on an Intel GPU using **upstream PyTorch** (>= 2.8) with the built-in `torch.xpu` device. Covers loading from the Hub, picking the right dtype, autocast, multi-GPU with accelerate's `device_map`, and the CUDA -> XPU code translation a user has to do once. Use for the Transformers / Accelerate / Diffusers path. Not for OpenAI-compatible serving (use vllm-xpu-run); explicitly not via intel-extension-for-pytorch (ipex) or ipex-llm — those paths are end-of-life and upstream PyTorch supersedes them.
@@ -83,7 +86,7 @@ IMPORTANT: When a SKILL.md points at files under its `references/` directory, yo
 
 - xpu-discover: Inventory Intel GPUs (Arc, Arc Pro) on a Linux host. Detect devices, collect driver, firmware and component-health evidence, list processes using each XPU, and read live utilisation.
 
-- xpu-model-type-detect: Before loading a Hugging Face model on Intel XPU, detect its actual type (text generation, text encoder, seq2seq, vision classification, vision-language, audio encoder, audio seq2seq, multimodal VL, diffusion, time-series, reward model, masked LM) so the agent picks the right `AutoModel` class and input kwargs. Prevents "got unexpected keyword argument 'pixel_values'" and "empty logits" errors from mis-routing. Use before `torch-xpu-run` or `vllm-xpu-run` when the user gives a model id the agent hasn't seen before, or when a smoke test fails with a wrong-input signature.
+- xpu-model-type-detect: Before loading a Hugging Face model on Intel XPU, detect its actual type (text generation, text encoder, seq2seq, vision classification, vision-language, audio encoder, audio seq2seq, multimodal VL, diffusion, time-series, reward model, masked LM) so the agent picks the right `AutoModel` class and input kwargs. Prevents "got unexpected keyword argument 'pixel_values'" and "empty logits" errors from mis-routing. Use before `torch-xpu-run` or `vllm-xpu-run` when the user gives a model id the agent hasn't seen before, or when a smoke test fails with a wrong-input signature. For encoder / vision / VRAM-fitting diffusion models, route after loading to torch-xpu-run plus torch-xpu-optimize for pure-PyTorch inference tuning; keep text-generation and multimodal VL models on vllm-xpu-run, sglang-xpu-run, or llamacpp-xpu-run.
 
 - xpu-port: Execute a single-target CUDA-to-XPU port of a PyTorch Python repo with libcst-based scan, mechanical rewrite, optional generic availability checks, and CPU FP64 vs target-dtype correctness verify on one forward pass. Use when the request says "port" — "port my repo to XPU", "port my repo at ./my-model to XPU", "rewrite the CUDA calls to XPU", "apply the mechanical transforms", "run the scan and rewrite", "make the port changes now". Not for the "migrate" verb ("migrate my repo", "migrate this repo to XPU") or a bare whole-repo workflow request where scope is not yet set — those start with cuda-to-xpu-migration, whose plan routes here. Not for assessment-only, throughput (torch-xpu-bench), op-level slowness (torch-xpu-profile), custom CUDA C++ extensions, or dual-target CUDA+XPU codebases.
 

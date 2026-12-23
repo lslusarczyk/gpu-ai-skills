@@ -198,6 +198,11 @@ if tests/routing.sh; then
 else
     err "tests/routing.sh failed"
 fi
+if tests/torch-xpu-optimize-routing.sh; then
+    ok "tests/torch-xpu-optimize-routing.sh"
+else
+    err "tests/torch-xpu-optimize-routing.sh failed"
+fi
 if tests/xpu-system-setup.sh; then
     ok "tests/xpu-system-setup.sh"
 else

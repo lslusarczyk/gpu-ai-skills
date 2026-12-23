@@ -32,7 +32,7 @@ Needs version-aware review:
 
 Non-namespace CUDA surfaces:
 - torch.compile — XPU Inductor support is build-dependent; may need compile=False or device guard
-  - Route: xpu-port (execution) / torch-xpu-run (reference)
+  - Route: xpu-port (execution) / torch-xpu-run (reference); for pure-PyTorch .eval() vision / encoder / upscaler / VRAM-fitting diffusion inference that fits without CPU offload, prefer Torch Tweak via torch-xpu-optimize
 - torch.profiler.ProfilerActivity.CUDA → .XPU
   - Route: torch-xpu-profile
 - set_float32_matmul_precision / TF32 toggles — CUDA-only no-ops on XPU
