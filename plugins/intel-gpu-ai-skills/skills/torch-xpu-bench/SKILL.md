@@ -133,6 +133,17 @@ graphs on in **vllm-xpu-run** — emit no `--enforce-eager`. Only if
 eager measures faster, or compiled output is wrong, is the flag
 justified for that model.
 
+For non-LLM pure-PyTorch `.eval()` inference (vision / CNN / ViT
+encoders, upscalers, custom modules, or VRAM-fitting diffusion), do not
+hand-pick a `torch.compile` backend. Use **torch-xpu-optimize** (Torch
+Tweak) to benchmark XPU graph, Torch Inductor, OpenVINO, eager, and
+optional TorchAO for the exact model and shapes, keep the fastest correct
+backend, and persist it as a `.tt` checkpoint. When comparing eager
+against a tuned module, warm up past tuning first, exclude the one-time
+tuning / compile / graph-capture cost from the timed steady-state loop,
+report cold-start and steady-state separately, and verify output/metric
+parity before trusting the speedup.
+
 Compile gain scales with model size — sub-1B models see little win
 because launch overhead and kernel work are similar in magnitude.
 First compiled run includes graph capture cost; default warmup is
@@ -191,6 +202,7 @@ the bench's "Peak XPU memory" against the calculator's "Total" line:
 
 - vLLM serving benches → **vllm-xpu-bench**.
 - SGLang serving benches → **sglang-xpu-bench**.
+- Module tuning, backend search, and `.tt` checkpoints → **torch-xpu-optimize**.
 - Profiling → **torch-xpu-profile**.
 - Training throughput — out of scope.
 

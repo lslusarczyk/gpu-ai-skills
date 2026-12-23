@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-A collection of [Agent Skills](https://agentskills.io/specification) for running, benchmarking, and profiling arbitrary Hugging Face safetensors models on Intel GPUs (Arc, Arc Pro, Battlemage, Data Center GPU Max). Covers PyTorch + Transformers, vLLM-XPU, and SGLang-XPU stacks.
+A collection of [Agent Skills](https://agentskills.io/specification) for running, optimizing, benchmarking, and profiling arbitrary Hugging Face safetensors models on Intel GPUs (Arc, Arc Pro, Battlemage, Data Center GPU Max). Covers PyTorch + Transformers, vLLM-XPU, and SGLang-XPU stacks.
 
 The skills follow the Agent Skills standard and work with any compliant agent (Claude Code, opencode, Cursor, GitHub Copilot CLI, Gemini CLI, Qwen Code, Kimi Code, Hermes Agent, OpenClaw).
 

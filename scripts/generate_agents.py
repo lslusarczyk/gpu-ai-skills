@@ -68,7 +68,7 @@ def main() -> int:
         f.write("---\n")
         f.write("name: intel-gpu-ai-skills-agent\n")
         f.write("description: Router agent exposing Intel GPU AI skill packs ")
-        f.write("for running, benchmarking, and profiling Hugging Face ")
+        f.write("for running, optimizing, benchmarking, and profiling Hugging Face ")
         f.write("models, and migrating workloads from CUDA on Intel GPUs.\n")
         f.write("---\n\n")
         f.write("<skills>\n\n")

@@ -111,6 +111,12 @@ One trace per repeat -> easier to diff than one giant file.
   quantized path (see **vllm-xpu-run** Quantization).
 - Memory copy / H2D-D2H -> input pipeline is the bottleneck. Move
   tokenizer to a background thread, use pinned memory.
+- Python / eager dispatch overhead on a non-LLM vision, encoder,
+  upscaler, or VRAM-fitting diffusion module -> first remediation is
+  **torch-xpu-optimize** (Torch Tweak), which benchmarks XPU graph,
+  Torch Inductor, OpenVINO, eager, and optional TorchAO and keeps the
+  fastest correct backend. For decoder-only LLM serving, stay on the
+  vLLM / SGLang runtime path.
 - Unfamiliar dominating kernel -> SYCL-level investigation; use
   **xpu-profile-unitrace**.
 
@@ -126,6 +132,7 @@ One trace per repeat -> easier to diff than one giant file.
 
 - Profiling inside a running vLLM server -> **vllm-xpu-profile**.
 - SYCL kernel level / hardware metrics -> **xpu-profile-unitrace**.
+- Tuning or saving a tuned non-LLM module -> **torch-xpu-optimize**.
 - Fixing a slow kernel — out of scope.
 
 ## References

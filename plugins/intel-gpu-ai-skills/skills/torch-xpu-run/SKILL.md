@@ -168,6 +168,18 @@ print(tok.decode(out[0], skip_special_tokens=True))
 > `trust_remote_code=True` to the `from_pretrained` calls — but warn the
 > user first, since this runs the repo's custom Python modules.
 
+## Optimizing non-LLM inference on XPU
+
+For a pure-PyTorch `.eval()` vision, CNN, ViT, encoder, upscaler, custom
+module, or VRAM-fitting diffusion workload, do not hand-guess a single
+`torch.compile` backend. Use **torch-xpu-optimize**: it lets Torch Tweak
+benchmark XPU graph, Torch Inductor, OpenVINO, eager, and optional
+TorchAO for the exact model and input shapes, keeps the fastest correct
+backend, and can save a `.tt` checkpoint. This skill loads and runs the
+model in eager PyTorch; hand it off to **torch-xpu-optimize** when the
+user wants inference speedups. Keep autoregressive LLM/VLM serving on
+**vllm-xpu-run**, **sglang-xpu-run**, or **llamacpp-xpu-run**.
+
 ## Preflight checklist — settings to apply when a load fails or is new
 
 Apply these in response to specific load errors, or as a starting point for
@@ -306,6 +318,7 @@ is on CPU.
 
 - vLLM serving -> **vllm-xpu-run**.
 - SGLang serving -> **sglang-xpu-run**.
+- Module tuning and `.tt` checkpoints -> **torch-xpu-optimize**.
 - Per-model quant gotchas (AWQ quirks, GPTQ kernel coverage) — go
   in fix-level skills.
 - Profiling and kernel-level fixes — out of scope.

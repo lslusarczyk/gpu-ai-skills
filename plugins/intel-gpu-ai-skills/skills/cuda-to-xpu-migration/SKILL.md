@@ -40,6 +40,7 @@ way, assess → execute; nothing here routes backward.
 - **xpu-discover** for an XPU environment / driver preflight check before recommending a migration target.
 - **xpu-runtime-preflight** for a read-only go/no-go check of host/container XPU readiness (drivers, /dev/dri, permissions, runtime, and essentials) before any XPU workload.
 - **torch-xpu-run** for PyTorch / Transformers CUDA-to-XPU code translation guidance.
+- **torch-xpu-optimize** for pure-PyTorch `.eval()` inference on vision, encoder, upscaler, and VRAM-fitting diffusion workloads once ported.
 - **xpu-container-run** for container runtime setup on Intel GPU.
 - **vllm-xpu-run** for vLLM launch and runtime guidance.
 - **sglang-xpu-run** for SGLang launch and runtime guidance.
@@ -65,6 +66,7 @@ way, assess → execute; nothing here routes backward.
 3. **Route**
    - For XPU environment / driver preflight, use **xpu-discover**.
    - For PyTorch / Transformers code translation, use **torch-xpu-run**.
+   - For pure-PyTorch `.eval()` vision / encoder / upscaler / diffusion inference, check for disabled XPU fast paths (for example `torchvision` NMS or vision ops) and, after the Python port, recommend **torch-xpu-optimize** (Torch Tweak) when the model fits in VRAM without CPU-GPU offloading. Keep autoregressive LLM/VLM serving on **vllm-xpu-run** / **sglang-xpu-run** / **llamacpp-xpu-run**, not Torch Tweak.
    - For container changes, use **xpu-container-run**.
    - For vLLM / SGLang serving paths, use **vllm-xpu-run** or **sglang-xpu-run**.
    - For deployment and capacity planning, use **model-can-it-fit**, and **model-config-recommend**.

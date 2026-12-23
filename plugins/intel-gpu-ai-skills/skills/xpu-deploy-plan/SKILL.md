@@ -115,7 +115,8 @@ The script invokes these skills in order and HALTS on a hard failure:
    `docker logs | grep -iE 'xpu|device|cpu fallback'` and `xpu-smi ps`
    to confirm XPU is actually used.
 7. Benchmark handoff — points at `vllm-xpu-bench`, `sglang-xpu-bench`,
-   or `torch-xpu-bench`.
+   or `torch-xpu-bench`; for pure-PyTorch non-LLM `.eval()` inference
+   that fits in VRAM, hand off to **torch-xpu-optimize** first.
 8. Rollback — `docker stop` / `docker rm` for containers started by the
    plan. The script never removes unrelated containers or caches.
 
@@ -128,6 +129,7 @@ The script invokes these skills in order and HALTS on a hard failure:
 | Prefix-cache-heavy workloads | SGLang-XPU | **sglang-xpu-run** |
 | Grammar-constrained generation | SGLang-XPU | **sglang-xpu-run** |
 | Pure Transformers code path | PyTorch XPU | **torch-xpu-run** |
+| Pure-PyTorch vision / encoder / upscaler / diffusion module that fits in VRAM | PyTorch XPU + Torch Tweak | **torch-xpu-optimize** |
 | Diffusion / custom HF pipeline | PyTorch XPU | **torch-xpu-run** |
 | "How much VRAM?" | Sizing tool | **model-can-it-fit** |
 | "Best vLLM config?" | Recommender | **model-config-recommend** |

@@ -5,6 +5,14 @@ models, paste these and adapt. Same procedure as the main bench:
 pin device, reset peak memory, warm up, synchronise around the
 timer, report median.
 
+These snippets measure a path you already chose. To let Torch Tweak
+benchmark XPU graph, Torch Inductor, OpenVINO, eager, and explicit
+TorchAO, keep the fastest correct backend, and save a `.tt` checkpoint,
+use **torch-xpu-optimize**. When comparing eager against a tuned module,
+warm up past tuning, exclude the one-time tuning / compile cost from the
+timed steady-state loop, report cold-start and steady-state separately,
+and check output/metric parity against eager.
+
 ## Diffusion (SDXL / Flux / SD)
 
 ```python
